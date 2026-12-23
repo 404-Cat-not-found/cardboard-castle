@@ -211,8 +211,7 @@
   .denHead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 5px 5px;flex:0 0 auto}
   .denHead h1{margin:0;font:900 18px/1 inherit;letter-spacing:2px;color:var(--lampL);text-shadow:0 2px 0 var(--ink)}
   .denHead .meta{font:900 12px/1 inherit;color:var(--lampL);white-space:nowrap;display:flex;gap:10px}
-  .denBody{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0;
-    padding:2px 5px 7px;touch-action:pan-y}
+  .denBody{flex:0 0 auto;padding:2px 5px 7px}
   .denBody::-webkit-scrollbar{width:0}
   .denCard{border-radius:18px;border:3px solid var(--ink);background:#fff6e2;color:#3b2410;
     padding:12px 14px;margin:0 0 10px;box-shadow:0 4px 0 rgba(20,12,30,.5);text-align:left}
@@ -240,9 +239,12 @@
   .denCard.given{opacity:.72}
   .denCard.given .mini.pink{display:none}
   .denNote{text-align:center;font:800 12px/1.5 inherit;color:var(--bone);opacity:.8;padding:10px 14px}
-  #denStage{flex:0 0 auto;position:relative;height:30vh;min-height:118px;max-height:188px;
+  .denScroll{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    min-height:0;touch-action:pan-y}
+  #denStage{flex:0 0 auto;position:relative;height:24vh;min-height:92px;max-height:150px;
     margin:0 5px 7px;border-radius:20px;border:3px solid var(--ink);overflow:hidden;
     box-shadow:0 4px 0 rgba(20,12,30,.55)}
+  #den.lean #denStage{height:15vh;min-height:66px;max-height:96px}
   .denCant{display:block;width:100%;font:800 11px/1.4 inherit;color:#8a5a12;padding-top:7px}
   #denAsk{width:100%;padding:11px 13px;border-radius:14px;border:3px solid var(--ink);
     background:#fffaf0;color:#2b1b33;font:800 13px/1.4 inherit;margin:0 0 10px;
@@ -257,8 +259,10 @@
     <button class="mini ghost" id="dLang">ES</button>
     <button class="mini ghost" id="denBack">BACK</button>
   </div>
-  <div id="denStage"><canvas id="denCv"></canvas></div>
-  <div class="denBody" id="denBody"></div>
+  <div class="denScroll" id="denScroll">
+    <div id="denStage"><canvas id="denCv"></canvas></div>
+    <div class="denBody" id="denBody"></div>
+  </div>
   <div class="denFoot" id="denFoot"></div>
 </div>
 
@@ -569,7 +573,7 @@ var TTYPE={
   support:{name:'DESK FAN',lbl:'AURA',cost:60,col:P.tSupport,aura:1,
     t:[{slow:.3,rng:120,up:85},{slow:.4,rng:140,up:140},{slow:.5,rng:160,up:0}]}
 };
-var HERO={hp:420,dmg:16,rof:1.2,rng:62,sp:150,regen:14,respawn:15,abDmg:60,abRng:140,abCd:14};
+var HERO={hp:420,dmg:16,rof:1.2,rng:62,sp:150,regen:14,respawn:15,abDmg:32,abRng:105,abCd:20};
 
 /* ---------- live level state ---------- */
 var PATH=[],PLOTS=[],SEG=[],TOTAL=0,CASTLE=[0,0],WAVES=[],LV=0;
@@ -1522,7 +1526,7 @@ function spark(x,y,n,col,spd,life,size){
 /* ---------- entities ---------- */
 function Enemy(key){
   var d=ETYPE[key],hp=Math.round(d.hp*(WAVES.hpMul||1));
-  return{t:d.k,d:0,hp:hp,max:hp,arm:d.arm,sp:d.sp,r:d.r,
+  return{t:d.k,d:0,hp:hp,max:hp,arm:d.arm+Math.round(((WAVES.hpMul||1)-1)*1.6),sp:d.sp,r:d.r,
     bty:Math.round(d.bty*(1+((WAVES.hpMul||1)-1)*.5)),leak:d.leak,
     off:(Math.random()-.5)*SPREAD,face:0,bob:Math.random()*6.3,x:0,y:0,set:0,flash:0,slow:0};
 }
@@ -2282,6 +2286,7 @@ function mkBtn(label,cls,fn,off){
 function buildDen(){
   var body=elDenBody,c,i;
   body.innerHTML='';
+  elDen.classList.remove('lean');
   $('denFood').textContent='\u25cf '+food();
   $('denBond').textContent='\u2665 '+(DEN.bond||0);
 
@@ -2381,6 +2386,7 @@ function buildDen(){
   }
 
   /* 4. the shelf */
+  elDen.classList.add('lean');   /* the finds are the content here, not him */
   $('denTitle').textContent=(DEN.name||T('the den')).toUpperCase();
   c=denCard();
   var h=document.createElement('h3');
