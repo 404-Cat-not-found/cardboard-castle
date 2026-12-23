@@ -1,0 +1,47 @@
+[
+ {
+  "title": "Cats and humans show correlated affiliative physiological states",
+  "authors": "Takagi, Tsubomura, Nagasawa & Kikusui",
+  "year": 2026,
+  "venue": "iScience",
+  "url": "https://doi.org/10.1016/j.isci.2026.117934",
+  "topic": "cats",
+  "why": "Bluetooth beacons on 29 cats to measure how close they actually sit to their owners, plus oxytocin read out of everyone's urine. The two move together."
+ },
+ {
+  "title": "Memory consolidation during sleep: a facilitator of new learning?",
+  "authors": "Guttesen, Harrington, Fleming, Gaskell & Cairney",
+  "year": 2026,
+  "venue": "Neuropsychologia",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7618826",
+  "topic": "neuroscience",
+  "why": "Asks whether last night's sleep clears room for tomorrow's learning, or whether those are two separate things people keep assuming are one. Open access, whole thing readable."
+ },
+ {
+  "title": "Social Asymmetry and Risk of Morbidity and Mortality",
+  "authors": "Qin, Graham, Ong & Steptoe",
+  "year": 2026,
+  "venue": "JAMA Network Open",
+  "url": "https://doi.org/10.1001/jamanetworkopen.2025.58214",
+  "topic": "relationships",
+  "why": "7,845 people over 50, followed 13.6 years. What predicted illness was not how alone you were, but the gap between how alone you were and how alone you felt."
+ },
+ {
+  "title": "The impact of reproductive health needs on women's employment: a qualitative insight into managing endometriosis and work",
+  "authors": "Hvala & Hammarberg",
+  "year": 2025,
+  "venue": "BMC Women's Health",
+  "url": "https://link.springer.com/article/10.1186/s12905-025-03726-y",
+  "topic": "women health",
+  "why": "Interviews rather than numbers: what endometriosis actually does to a working life, and what the women in it say employers could do. Open access."
+ },
+ {
+  "title": "The medicalization of loneliness: Addressing social ills through healthcare",
+  "authors": "Sofia Hiltner",
+  "year": 2026,
+  "venue": "Social Problems",
+  "url": "https://academic.oup.com/socpro/advance-article/doi/10.1093/socpro/spag034/8703869",
+  "topic": "sociology",
+  "why": "The argument is that calling loneliness a health problem is what got it taken seriously, and the same move handed it to doctors, who cannot rebuild a street. Abstract is free, the rest is walled."
+ }
+]
