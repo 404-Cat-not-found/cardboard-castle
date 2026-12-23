@@ -610,8 +610,9 @@ var TTYPE={
     t:[{dmg:9,rng:150,rof:1.6,up:90},{dmg:14,rng:170,rof:1.8,up:150},{dmg:20,rng:190,rof:2.0,up:0}]},
   artillery:{name:'TIN CAN',lbl:'ARTY',cost:110,col:P.tArtillery,
     t:[{dmg:26,rng:185,rof:.45,sp:56,up:140},{dmg:38,rng:200,rof:.5,sp:66,up:230},{dmg:54,rng:215,rof:.55,sp:76,up:0}]},
-  mage:{name:'FIZZ BOTTLE',lbl:'MAGE',cost:95,col:P.tMage,pierce:1,
-    t:[{dmg:16,rng:140,rof:.8,up:120},{dmg:25,rng:155,rof:.9,up:200},{dmg:38,rng:170,rof:1.0,up:0}]},
+  mage:{name:'FIZZ BOTTLE',lbl:'MAGE',cost:95,col:P.tMage,pierce:1,chainR:88,chainFall:.6,
+    t:[{dmg:14,rng:140,rof:.8,ch:2,up:120},{dmg:21,rng:155,rof:.9,ch:3,up:200},
+       {dmg:31,rng:170,rof:1.0,ch:4,up:0}]},
   support:{name:'DESK FAN',lbl:'AURA',cost:60,col:P.tSupport,aura:1,
     t:[{slow:.3,rng:120,up:85},{slow:.4,rng:140,up:140},{slow:.5,rng:160,up:0}]}
 };
@@ -1280,7 +1281,7 @@ function loadArt(){
 /* ---------- state ---------- */
 var G={phase:'menu',gold:250,lives:20,maxLives:20,wave:0,prep:0,running:false,speed:1,
   enemies:[],towers:[],shots:[],parts:[],spawns:[],hero:null,menu:null,sel:null,
-  abCd:0,time:0,pcap:220,waveT:0,shake:0,cstage:0,tut:-1,motes:[]};
+  abCd:0,time:0,pcap:220,waveT:0,shake:0,cstage:0,tut:-1,motes:[],arcs:[]};
 var SAVE={stars:{},unlocked:1,tutDone:0,scrap:0,heroPts:{},home:{},runs:0,lastRun:null};
 /* The cat's own record of what he got up to between runs. The game only
    READS this; a scheduled task writes it. Every field is optional - the
@@ -1586,6 +1587,25 @@ function spawnWave(){
   G.spawns.sort(function(a,b){return a.at-b.at;});
   G.wave++;G.prep=0;G.waveT=0;setHud();
 }
+function chainHit(first,dmg,hops,pierce){
+  var M=TTYPE.mage,hit=[first],from=first,i,e,best,bd,n,d;
+  hurt(first,dmg,pierce);
+  for(n=1;n<hops;n++){
+    best=null;bd=M.chainR;
+    for(i=0;i<G.enemies.length;i++){
+      e=G.enemies[i];
+      if(e.hp<=0||hit.indexOf(e)>=0)continue;
+      d=dist(e.x,e.y,from.x,from.y);
+      if(d<bd){bd=d;best=e;}
+    }
+    if(!best)break;                      /* nothing in reach: the arc stops */
+    dmg*=M.chainFall;
+    hurt(best,dmg,pierce);
+    G.arcs.push({x1:from.x,y1:from.y-8,x2:best.x,y2:best.y-8,t0:G.time});
+    spark(best.x,best.y-8,3,P.tMage,60,.22,1.4);
+    hit.push(best);from=best;
+  }
+}
 function hurt(e,dmg,pierce){
   var d=pierce?dmg:Math.max(1,dmg-e.arm);e.hp-=d;e.flash=.14;
   if(e.hp<=0)kill(e);
@@ -1626,7 +1646,7 @@ function fire(t,e){
     G.shots.push({k:'a',x:t.x,y:t.y-34,tg:e,dmg:st.dmg,sp:560});
     spark(t.x,t.y-34,2,P.tArcher,40,.2,1.4);
   }else if(t.kind==='mage'){
-    G.shots.push({k:'o',x:t.x,y:t.y-38,tg:e,dmg:st.dmg,sp:330,pierce:1});
+    G.shots.push({k:'o',x:t.x,y:t.y-38,tg:e,dmg:st.dmg,sp:330,pierce:1,ch:st.ch||1});
     spark(t.x,t.y-38,4,P.tMage,60,.3,2);
   }else{
     var fl=Math.min(.85,dist(t.x,t.y,e.x,e.y)/560);
@@ -1708,7 +1728,8 @@ function update(dt){
       var a=Math.atan2(ty-s.y,tx-s.x),sd2=s.sp*dt;
       s.ang=a;
       if(dist(s.x,s.y,tx,ty)<=sd2){
-        if(s.tg&&s.tg.hp>0){hurt(s.tg,s.dmg,s.pierce);
+        if(s.tg&&s.tg.hp>0){
+          if(s.ch>1)chainHit(s.tg,s.dmg,s.ch,s.pierce);else hurt(s.tg,s.dmg,s.pierce);
           spark(tx,ty,s.k==='o'?6:4,s.k==='o'?P.tMage:P.tArcher,80,.28,1.8);}
         G.shots.splice(i,1);continue;
       }
@@ -1841,6 +1862,17 @@ function draw(){
     else drawCastle();
   }
 
+  for(i=G.arcs.length-1;i>=0;i--){
+    var ar=G.arcs[i],age=G.time-ar.t0;
+    if(age>.22||age<0){G.arcs.splice(i,1);continue;}
+    var fade=1-age/.22;
+    ctx.save();ctx.lineCap='round';ctx.globalAlpha=fade;
+    ctx.strokeStyle=P.ink;ctx.lineWidth=6;
+    ctx.beginPath();ctx.moveTo(ar.x1,ar.y1);ctx.lineTo(ar.x2,ar.y2);ctx.stroke();
+    ctx.strokeStyle=P.tMage;ctx.lineWidth=3;
+    ctx.beginPath();ctx.moveTo(ar.x1,ar.y1);ctx.lineTo(ar.x2,ar.y2);ctx.stroke();
+    ctx.restore();
+  }
   for(i=0;i<G.shots.length;i++){
     var s=G.shots[i];
     if(s.k==='a'){
@@ -2749,7 +2781,7 @@ function startLevel(i){
     if(fd)fd.update({spent:1}).then(null,function(){});
   }
   G.trinketBonus=us.length?us.reduce(function(a,b){return a+b.gold;},0):0;
-  G.enemies=[];G.towers=[];G.shots=[];G.parts=[];G.spawns=[];
+  G.enemies=[];G.towers=[];G.shots=[];G.parts=[];G.spawns=[];G.arcs=[];
   G.hero=newHero();G.abCd=0;G.running=true;G.speed=1;G.shake=0;G.cstage=0;
   G.tut=(i===0&&!SAVE.tutDone)?0:-1;tutShow();
   if(G.tut<0&&i===0)showZoomTip();
