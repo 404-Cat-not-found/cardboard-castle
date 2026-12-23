@@ -218,6 +218,7 @@
   .denCard h3{margin:0 0 6px;font:900 14px/1.3 inherit;color:#2b1b33}
   .denCard p{margin:0 0 8px;font:700 12.5px/1.5 inherit;color:#4a3520}
   .denCard .src{font:800 11px/1.4 inherit;color:#8a5a12;margin:0 0 8px;display:block}
+  .denCard .orig{font:700 10.5px/1.4 inherit;color:#6d5a44;margin:0 0 6px;display:block;opacity:.9}
   .denCard .why{font:800 12px/1.45 inherit;color:#b3306f;margin:0 0 10px;display:block}
   .denRow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
   .subChips{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 11px}
@@ -343,6 +344,39 @@ var ES={
   "Sign in to Claude so he can remember this and go foraging.":"Inicia sesión en Claude para que recuerde esto y salga a buscar.",
   "He is out.":"Anda afuera.",
   "Looking for: ":"Busca: ",
+  "Published as: ":"Publicado como: ",
+  "UPGRADE":"MEJORAR",
+  "SELL":"VENDER",
+  "MAX":"MÁXIMO",
+  "ARCHER":"ARQUERO",
+  "ARTY":"CAÑÓN",
+  "MAGE":"MAGO",
+  "AURA":"AURA",
+  "he is not coming down for nothing":"no va a bajar por nada",
+  "sociology":"sociología",
+  "relationships":"relaciones",
+  "attachment":"apego",
+  "cats":"gatos",
+  "animal behaviour":"conducta animal",
+  "neuroscience":"neurociencia",
+  "women health":"salud de la mujer",
+  "women's health":"salud de la mujer",
+  "men health":"salud del hombre",
+  "men's health":"salud del hombre",
+  "psychology":"psicología",
+  "sleep":"sueño",
+  "nutrition":"nutrición",
+  "public health":"salud pública",
+  "ecology":"ecología",
+  "climate":"clima",
+  "economics":"economía",
+  "linguistics":"lingüística",
+  "archaeology":"arqueología",
+  "history":"historia",
+  "education":"educación",
+  "music":"música",
+  "sound":"sonido",
+  "computer science":"informática",
   "The shelf is empty.":"El estante está vacío.",
   "He has not brought anything back yet. He forages three times a day.":"Todavía no ha traído nada. Sale a buscar tres veces al día.",
   "He cannot forage until you sign in to Claude — the finds live online.":"No puede salir a buscar hasta que inicies sesión en Claude — los hallazgos viven en línea.",
@@ -1419,6 +1453,8 @@ function cloudInit(){
             topic:String(v.topic||'').slice(0,40),
             why:String(v.why||'').slice(0,300),
             whyEs:String(v.whyEs||'').slice(0,300),
+            titleEs:String(v.titleEs||'').slice(0,220),
+            lang:String(v.lang||'en').slice(0,5),
             gold:clamp(+v.gold||0,0,250)|0,
             found:+v.found||0,
             rewarded:v.rewarded?1:0,
@@ -1476,12 +1512,16 @@ function pullFromPool(then){
   var src=(DEN.topics&&DEN.topics.length)?DEN.topics:[DEN.interest];
   var want=topicWords(src);
   poolDocs(function(docs){
-    var pick=null,v;
-    for(i=0;i<docs.length;i++){
-      v=docs[i]||{};
-      if(!v.url||have[v.url])continue;
-      if(!poolFits(v,want))continue;
-      pick=v;break;
+    var pick=null,v,pass;
+    for(pass=0;pass<2&&!pick;pass++){
+      /* first time round, only papers written in the player's own language */
+      for(i=0;i<docs.length;i++){
+        v=docs[i]||{};
+        if(!v.url||have[v.url])continue;
+        if(!poolFits(v,want))continue;
+        if(pass===0&&String(v.lang||'en')!==LANG)continue;
+        pick=v;break;
+      }
     }
     if(!pick)return done(0);
     var id='f'+Date.now()+String.fromCharCode(97+((Math.random()*26)|0),97+((Math.random()*26)|0));
@@ -1490,6 +1530,7 @@ function pullFromPool(then){
       year:(+pick.year||0)|0,venue:String(pick.venue||''),
       url:String(pick.url||''),topic:String(pick.topic||''),
       why:String(pick.why||''),whyEs:String(pick.whyEs||''),
+      titleEs:String(pick.titleEs||''),lang:String(pick.lang||'en'),
       gold:clamp(30+(DEN.bond||0)*2,30,120)|0,
       found:Date.now(),rewarded:0,spent:0};
     var body={};for(var k in rec)if(k!=='id')body[k]=rec[k];
@@ -2007,7 +2048,7 @@ function drawMenu(){
     ctx.textAlign='center';ctx.textBaseline='middle';
     ctx.fillStyle=afford?o.col:'rgba(180,172,196,.5)';
     ctx.font='900 11px ui-rounded,-apple-system,system-ui,sans-serif';
-    ctx.fillText(o.l,o.x,o.y-(o.c===-1?0:7));
+    ctx.fillText(T(o.l),o.x,o.y-(o.c===-1?0:7));
     ctx.font='900 13px ui-rounded,-apple-system,system-ui,sans-serif';
     if(o.c>0){ctx.fillStyle=afford?P.lampL:'rgba(180,172,196,.5)';ctx.fillText(o.c,o.x,o.y+9);}
     else if(o.c===-2){ctx.fillStyle=P.lampL;ctx.fillText('+'+o.v,o.x,o.y+9);}
@@ -2427,8 +2468,14 @@ function findCard(f){
   var c=denCard(),i;
   if(f.rewarded)c.className+=' given';
   if(f.topic){var t=document.createElement('span');t.className='tag';
-    t.textContent=f.topic.toUpperCase();c.appendChild(t);}
-  var h=document.createElement('h3');h.textContent=f.title||T('(untitled)');c.appendChild(h);
+    t.textContent=T(f.topic).toUpperCase();c.appendChild(t);}
+  var h=document.createElement('h3');
+  var glossed=(LANG==='es'&&f.titleEs&&f.lang!=='es');
+  h.textContent=(glossed?f.titleEs:f.title)||T('(untitled)');c.appendChild(h);
+  if(glossed){
+    var og=document.createElement('span');og.className='orig';
+    og.textContent=T('Published as: ')+f.title;c.appendChild(og);
+  }
   if(f.authors||f.venue||f.year){
     var s=document.createElement('span');s.className='src';
     s.textContent=[f.authors,f.venue,f.year||''].filter(Boolean).join(' \u00b7 ');
@@ -2630,7 +2677,7 @@ function drawDen3(){
   if(!befr){
     g.fillStyle=P.lampL;g.textAlign='center';
     g.font='900 12px ui-rounded,-apple-system,system-ui,sans-serif';
-    g.fillText('he is not coming down for nothing',w/2,ledgeY-13);
+    g.fillText(T('he is not coming down for nothing'),w/2,ledgeY-13);
   }
 
   for(i=0;i<denHearts.length;i++){

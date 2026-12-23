@@ -6,7 +6,10 @@
   "venue": "iScience",
   "url": "https://doi.org/10.1016/j.isci.2026.117934",
   "topic": "cats",
-  "why": "Bluetooth beacons on 29 cats to measure how close they actually sit to their owners, plus oxytocin read out of everyone's urine. The two move together."
+  "why": "Bluetooth beacons on 29 cats to measure how close they actually sit to their owners, plus oxytocin read out of everyone's urine. The two move together.",
+  "lang": "en",
+  "titleEs": "Gatos y humanos muestran estados fisiológicos afiliativos correlacionados",
+  "whyEs": "Balizas Bluetooth en 29 gatos para medir qué tan cerca se sientan de sus dueños, más la oxitocina medida en la orina de todos. Las dos cosas se mueven juntas."
  },
  {
   "title": "Memory consolidation during sleep: a facilitator of new learning?",
@@ -15,7 +18,10 @@
   "venue": "Neuropsychologia",
   "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7618826",
   "topic": "neuroscience",
-  "why": "Asks whether last night's sleep clears room for tomorrow's learning, or whether those are two separate things people keep assuming are one. Open access, whole thing readable."
+  "why": "Asks whether last night's sleep clears room for tomorrow's learning, or whether those are two separate things people keep assuming are one. Open access, whole thing readable.",
+  "lang": "en",
+  "titleEs": "Consolidación de la memoria durante el sueño: ¿facilitadora de nuevo aprendizaje?",
+  "whyEs": "Pregunta si el sueño de anoche despeja espacio para lo que aprendes mañana, o si son dos cosas distintas que la gente asume como una. Acceso abierto, se lee entero."
  },
  {
   "title": "Social Asymmetry and Risk of Morbidity and Mortality",
@@ -24,7 +30,10 @@
   "venue": "JAMA Network Open",
   "url": "https://doi.org/10.1001/jamanetworkopen.2025.58214",
   "topic": "relationships",
-  "why": "7,845 people over 50, followed 13.6 years. What predicted illness was not how alone you were, but the gap between how alone you were and how alone you felt."
+  "why": "7,845 people over 50, followed 13.6 years. What predicted illness was not how alone you were, but the gap between how alone you were and how alone you felt.",
+  "lang": "en",
+  "titleEs": "Asimetría social y riesgo de morbilidad y mortalidad",
+  "whyEs": "7.845 personas mayores de 50 años, seguidas 13,6 años. Lo que predijo la enfermedad no fue lo solo que estabas, sino la distancia entre lo solo que estabas y lo solo que te sentías."
  },
  {
   "title": "The impact of reproductive health needs on women's employment: a qualitative insight into managing endometriosis and work",
@@ -33,7 +42,10 @@
   "venue": "BMC Women's Health",
   "url": "https://link.springer.com/article/10.1186/s12905-025-03726-y",
   "topic": "women health",
-  "why": "Interviews rather than numbers: what endometriosis actually does to a working life, and what the women in it say employers could do. Open access."
+  "why": "Interviews rather than numbers: what endometriosis actually does to a working life, and what the women in it say employers could do. Open access.",
+  "lang": "en",
+  "titleEs": "El impacto de las necesidades de salud reproductiva en el empleo femenino: una mirada cualitativa a la endometriosis y el trabajo",
+  "whyEs": "Entrevistas en lugar de números: lo que la endometriosis le hace de verdad a una vida laboral, y lo que las mujeres que la viven dicen que los empleadores podrían hacer. Acceso abierto."
  },
  {
   "title": "The medicalization of loneliness: Addressing social ills through healthcare",
@@ -42,6 +54,9 @@
   "venue": "Social Problems",
   "url": "https://academic.oup.com/socpro/advance-article/doi/10.1093/socpro/spag034/8703869",
   "topic": "sociology",
-  "why": "The argument is that calling loneliness a health problem is what got it taken seriously, and the same move handed it to doctors, who cannot rebuild a street. Abstract is free, the rest is walled."
+  "why": "The argument is that calling loneliness a health problem is what got it taken seriously, and the same move handed it to doctors, who cannot rebuild a street. Abstract is free, the rest is walled.",
+  "lang": "en",
+  "titleEs": "La medicalización de la soledad: atender males sociales a través del sistema de salud",
+  "whyEs": "Sostiene que llamar a la soledad un problema de salud fue lo que hizo que se tomara en serio, y que ese mismo movimiento se la entregó a los médicos, que no pueden reconstruir un barrio. El resumen es gratis, el resto está tras un muro."
  }
 ]
