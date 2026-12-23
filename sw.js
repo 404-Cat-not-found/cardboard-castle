@@ -1,5 +1,5 @@
 /* Cardboard Castle service worker.
-   Art is immutable once published, so it is cached hard. index.html,
+   Art is served from cache at once and refreshed behind your back. index.html,
    world files and pool.json go to the network first, so a tester always
    gets the newest build and the newest papers, with the cache as a
    fallback when they are offline. */
@@ -45,15 +45,19 @@ self.addEventListener('fetch', function (e) {
     );
     return;
   }
+  /* Art: serve the cached copy at once, then refresh it in the background.
+     Plain cache-first would pin a replaced image forever, because the file
+     names never change. This way a new sprite is in place next launch. */
   e.respondWith(
     caches.match(req).then(function (m) {
-      return m || fetch(req).then(function (r) {
+      var net = fetch(req).then(function (r) {
         if (r && r.ok) {
           var copy = r.clone();
           caches.open(CACHE).then(function (c) { c.put(req, copy); });
         }
         return r;
-      });
+      }).catch(function () { return m; });
+      return m || net;
     })
   );
 });
